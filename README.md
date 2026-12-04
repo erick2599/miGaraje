@@ -10,7 +10,7 @@ adapta el plan inicial, los textos y la guía a cada caso.
 Hecha con React + TypeScript + Vite. Sin backend propio: el modo local funciona solo y la nube es
 opcional.
 
-**App publicada:** https://garaje-mantenimiento.vercel.app
+**App publicada:** https://www.migarajepersonal.com/
 
 ## Arrancar
 
@@ -28,6 +28,7 @@ sincronización, seguí la sección [Configurar Supabase](#configurar-supabase).
 | `npm run build` | Typecheck + build de producción en `dist/` |
 | `npm run preview` | Sirve el build de producción (ahí se prueba la PWA) |
 | `npm run icons` | Regenera los íconos desde `scripts/generate-icons.mjs` |
+| `npm run og` | Regenera la imagen social `public/og-image.png` |
 
 ## Qué hace
 
@@ -198,6 +199,72 @@ También se puede publicar sin GitHub usando la CLI: `npx vercel link` y despué
 No hace falta `vercel.json`: la app no usa rutas del lado del cliente y Vercel sirve `index.html`
 y los assets estáticos directamente.
 
+### Dominio nuevo y redirecciones
+
+El dominio principal es **https://www.migarajepersonal.com/**. En Vercel:
+
+1. **Settings** → **Domains**: dejá `www.migarajepersonal.com` como dominio principal.
+2. Agregá el dominio sin `www` (`migarajepersonal.com`) y elegí **Redirect to www**.
+3. Si el dominio viejo (`garaje-mantenimiento.vercel.app`) sigue activo, agregalo también como
+   redirección al dominio principal para evitar contenido duplicado.
+4. En **Supabase** → **Authentication** → **URL Configuration**, actualizá:
+   - **Site URL**: `https://www.migarajepersonal.com`
+   - **Redirect URLs**: `https://www.migarajepersonal.com`, `https://migarajepersonal.com` y las
+     de desarrollo que uses.
+
+## SEO e indexación en Google
+
+Los archivos de SEO ya están incluidos:
+
+| Archivo | Para qué sirve |
+| --- | --- |
+| `index.html` | Título, descripción, canonical, Open Graph, Twitter Card y datos estructurados JSON-LD (`WebApplication`). |
+| `public/robots.txt` | Permite el rastreo y apunta al sitemap. |
+| `public/sitemap.xml` | Lista la home y la política de privacidad. |
+| `public/og-image.png` | Imagen 1200×630 para compartir en redes y mensajes. |
+| `public/privacidad.html` | Canonical y metadatos propios. |
+
+### 1. Verificar el dominio en Search Console
+
+1. Entrá a [Google Search Console](https://search.google.com/search-console/) con la cuenta de
+   Google que vaya a administrar el sitio.
+2. **Añadir propiedad** → **Dominio** → escribí `migarajepersonal.com` (sin `www`).
+3. Google te da un registro **TXT**. Agregalo en el DNS del dominio (Vercel o tu registrador).
+4. Volvé a Search Console y tocá **Verificar**. La propiedad de dominio cubre `www`, sin `www` y
+   subdominios.
+
+> Alternativa sin DNS: creá una propiedad de tipo **Prefijo de URL**
+> (`https://www.migarajepersonal.com/`) y verificá con el archivo HTML que descarga Google:
+> copialo dentro de `public/`, hacé commit, desplegá y después tocá **Verificar**. También podés
+> usar la metaetiqueta: pegá el código en `index.html` donde está el comentario
+> `google-site-verification` y volvé a desplegar.
+
+### 2. Enviar el sitemap
+
+1. En Search Console, abrí **Sitemaps**.
+2. Enviá `https://www.migarajepersonal.com/sitemap.xml`.
+3. Comprobá que el estado sea **Correcto** (puede tardar unas horas).
+
+### 3. Solicitar la indexación de la home
+
+1. En Search Console, usá **Inspección de URL**.
+2. Pegá `https://www.migarajepersonal.com/` y presioná Enter.
+3. Tocá **Probar URL en vivo** y confirmá que responde 200 y que ve el contenido.
+4. Tocá **Solicitar indexación**. Repetí con
+   `https://www.migarajepersonal.com/privacidad.html` si querés.
+
+La primera indexación puede tardar entre unos días y algunas semanas. No hace falta reenviar la
+solicitud todos los días.
+
+### 4. Comprobaciones rápidas
+
+- `https://www.migarajepersonal.com/robots.txt` debe mostrar el `Sitemap:`.
+- `https://www.migarajepersonal.com/sitemap.xml` debe abrir como XML.
+- `https://migarajepersonal.com/` debe redirigir a `https://www.migarajepersonal.com/`.
+- Pasá la home por [Rich Results Test](https://search.google.com/test/rich-results) para validar
+  el JSON-LD.
+- En **Páginas** de Search Console revisá que la home aparezca como **Indexada**.
+
 ## Sincronización y datos
 
 ### Dónde viven los datos
@@ -280,12 +347,15 @@ public/
   favicon.svg              Ícono vectorial
   icons/                   Íconos PWA (192, 512 y maskable)
   apple-touch-icon.png     Ícono para iOS
+  og-image.png             Imagen para redes sociales (1200x630)
   privacidad.html          Política de privacidad
-  robots.txt
+  robots.txt               Rastreo + referencia al sitemap
+  sitemap.xml              URLs públicas para Google
 supabase/
   schema.sql               Tabla, RLS, Realtime y trigger
 scripts/
   generate-icons.mjs       Genera los PNG desde el SVG
+  generate-og.mjs          Genera la imagen social og-image.png
 ```
 
 ## Cómo se calcula el estado
