@@ -105,7 +105,7 @@ function HistoryRecordRow({
           </div>
         )}
         {(onEditHistory || onDeleteHistory) && (
-          <div style={{ display: 'flex', gap: '8px', marginTop: '4px' }}>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
             {onEditHistory && (
               <button type="button" className="link" onClick={() => setEditing(true)}>
                 Editar
@@ -221,7 +221,7 @@ function HistoryRecordRow({
         </label>
       </div>
       {error && <p className="form-error">{error}</p>}
-      <div style={{ display: 'flex', gap: '8px' }}>
+      <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
         <button type="button" className="btn btn--primary btn--sm" onClick={save}>
           Guardar
         </button>

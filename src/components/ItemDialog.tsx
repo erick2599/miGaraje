@@ -308,9 +308,9 @@ export function ItemDialog({ item, defaultKm, unit, onClose, onSubmit }: Props) 
 
         {!item && (
           <>
-            <label style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-              <input type="checkbox" checked={registerNow} onChange={e => setRegisterNow(e.target.checked)} />
-              <span>Registrar este servicio ya (agregar al historial con costos)</span>
+            <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', flexWrap: 'wrap' }}>
+              <input type="checkbox" checked={registerNow} onChange={e => setRegisterNow(e.target.checked)} style={{ marginTop: '3px' }} />
+              <span style={{ flex: 1, minWidth: 0 }}>Registrar este servicio ya (agregar al historial con costos)</span>
             </label>
             {registerNow && (
               <>

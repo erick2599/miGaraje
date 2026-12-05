@@ -139,7 +139,7 @@ export default function App() {
   const accountDot = auth.configured && auth.email ? syncStatus : 'local'
 
   const accountButton = (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+    <div className="account-group">
       <button
         type="button"
         className="account"
@@ -153,7 +153,7 @@ export default function App() {
       {auth.configured && auth.email && (
         <button
           type="button"
-          className="btn btn--ghost btn--sm"
+          className="btn btn--ghost btn--sm account-group__signout"
           onClick={() => void handleSignOut()}
           title="Cerrar sesión"
         >
@@ -217,14 +217,13 @@ export default function App() {
       <header className="topbar">
         <div className="topbar__id">
           <p className="eyebrow">Garaje</p>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
+          <div className="vehicle-row">
             {garage.vehicles.length > 1 ? (
               <select
-                className="input"
+                className="input vehicle-row__select"
                 value={vehicle.id}
                 onChange={e => setActiveVehicle(e.target.value)}
                 aria-label="Seleccionar vehículo"
-                style={{ minWidth: '160px' }}
               >
                 {garage.vehicles.map(v => (
                   <option key={v.id} value={v.id}>
@@ -233,22 +232,24 @@ export default function App() {
                 ))}
               </select>
             ) : (
-              <h1 className="title">{vehicle.name}</h1>
+              <h1 className="title vehicle-row__title">{vehicle.name}</h1>
             )}
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() => setDialog({ kind: 'add-vehicle' })}
-            >
-              + Añadir vehículo
-            </button>
-            <button
-              type="button"
-              className="btn btn--ghost btn--sm"
-              onClick={() => setDialog({ kind: 'vehicle', id: vehicle.id })}
-            >
-              Editar
-            </button>
+            <div className="vehicle-row__actions">
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setDialog({ kind: 'add-vehicle' })}
+              >
+                + Añadir vehículo
+              </button>
+              <button
+                type="button"
+                className="btn btn--ghost btn--sm"
+                onClick={() => setDialog({ kind: 'vehicle', id: vehicle.id })}
+              >
+                Editar
+              </button>
+            </div>
           </div>
         </div>
         <div className="topbar__actions">
@@ -379,7 +380,7 @@ export default function App() {
             Privacidad
           </a>
         </p>
-        <div style={{ display: 'flex', gap: '12px', flexWrap: 'wrap' }}>
+        <div className="footer__actions">
           <button
             type="button"
             className="link"
