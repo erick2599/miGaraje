@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ChangeEvent } from 'react'
 import {
   categoryMeta,
   formatDate,
@@ -7,7 +7,8 @@ import {
   remainingText,
   STATUS_LABEL,
 } from '../maintenance'
-import type { DistanceUnit, MaintenanceItem, ServiceRecord } from '../types'
+import { fileToAttachment, isSupportedAttachment, MAX_ATTACHMENTS } from '../attachments'
+import type { DistanceUnit, MaintenanceItem, ServiceAttachment, ServiceRecord } from '../types'
 
 function formatCurrency(value: number): string {
   return value.toLocaleString('en-US', { style: 'currency', currency: 'USD', minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -58,6 +59,8 @@ function HistoryRecordRow({
   const [lCost, setLCost] = useState(
     typeof record.laborCost === 'number' ? record.laborCost.toString() : '',
   )
+  const [attachments, setAttachments] = useState<ServiceAttachment[]>(record.attachments ?? [])
+  const [attaching, setAttaching] = useState(false)
   const [error, setError] = useState('')
   const parts = typeof record.partsCost === 'number' ? record.partsCost : 0
   const labor = typeof record.laborCost === 'number' ? record.laborCost : 0
@@ -107,7 +110,20 @@ function HistoryRecordRow({
         {(onEditHistory || onDeleteHistory) && (
           <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
             {onEditHistory && (
-              <button type="button" className="link" onClick={() => setEditing(true)}>
+              <button
+                type="button"
+                className="link"
+                onClick={() => {
+                  setDate(record.date || '')
+                  setKm(String(Math.round(record.km || 0)))
+                  setNote(record.note || '')
+                  setPCost(typeof record.partsCost === 'number' ? record.partsCost.toString() : '')
+                  setLCost(typeof record.laborCost === 'number' ? record.laborCost.toString() : '')
+                  setAttachments(record.attachments ?? [])
+                  setError('')
+                  setEditing(true)
+                }}
+              >
                 Editar
               </button>
             )}
@@ -128,6 +144,40 @@ function HistoryRecordRow({
         )}
       </li>
     )
+  }
+
+  async function handleFiles(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    if (files.length === 0) return
+    const remaining = MAX_ATTACHMENTS - attachments.length
+    if (remaining <= 0) {
+      setError(`Puedes adjuntar hasta ${MAX_ATTACHMENTS} archivos por registro.`)
+      return
+    }
+    const selected = files.slice(0, remaining)
+    setAttaching(true)
+    setError('')
+    try {
+      const next: ServiceAttachment[] = []
+      for (const file of selected) {
+        const check = isSupportedAttachment(file)
+        if (!check.ok) {
+          setError(check.reason ?? 'Archivo no válido.')
+          continue
+        }
+        next.push(await fileToAttachment(file))
+      }
+      if (next.length > 0) setAttachments(prev => [...prev, ...next])
+    } catch {
+      setError('No se pudo agregar uno de los archivos.')
+    } finally {
+      setAttaching(false)
+    }
+  }
+
+  function removeAttachment(id: string) {
+    setAttachments(prev => prev.filter(a => a.id !== id))
   }
 
   function save() {
@@ -156,6 +206,7 @@ function HistoryRecordRow({
       partsCost: parsedParts.value,
       laborCost: parsedLabor.value,
       totalCost,
+      attachments: attachments.length > 0 ? attachments : undefined,
     })
     setEditing(false)
     setError('')
@@ -220,9 +271,39 @@ function HistoryRecordRow({
           />
         </label>
       </div>
+      <div className="field">
+        <span className="field__label">Fotos o recibos (opcional)</span>
+        <p className="field__hint">Puedes agregar hasta {MAX_ATTACHMENTS} archivos: imágenes o PDF.</p>
+        <input
+          className="input"
+          type="file"
+          accept="image/*,application/pdf,.pdf"
+          multiple
+          onChange={handleFiles}
+          disabled={attaching || attachments.length >= MAX_ATTACHMENTS}
+        />
+        {attaching && <p className="form-hint">Procesando archivos…</p>}
+        {attachments.length > 0 && (
+          <ul className="attachments">
+            {attachments.map(att => (
+              <li key={att.id} className="attachment">
+                {att.type.startsWith('image/') ? (
+                  <img className="attachment__thumb" src={att.dataUrl} alt={att.name} />
+                ) : (
+                  <div className="attachment__file">PDF</div>
+                )}
+                <span className="attachment__name" title={att.name}>{att.name}</span>
+                <button type="button" className="link" onClick={() => removeAttachment(att.id)}>
+                  Quitar
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
       {error && <p className="form-error">{error}</p>}
       <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
-        <button type="button" className="btn btn--primary btn--sm" onClick={save}>
+        <button type="button" className="btn btn--primary btn--sm" onClick={save} disabled={attaching}>
           Guardar
         </button>
         <button
@@ -231,6 +312,12 @@ function HistoryRecordRow({
           onClick={() => {
             setEditing(false)
             setError('')
+            setAttachments(record.attachments ?? [])
+            setDate(record.date || '')
+            setKm(String(Math.round(record.km || 0)))
+            setNote(record.note || '')
+            setPCost(typeof record.partsCost === 'number' ? record.partsCost.toString() : '')
+            setLCost(typeof record.laborCost === 'number' ? record.laborCost.toString() : '')
           }}
         >
           Cancelar

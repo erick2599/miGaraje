@@ -1,6 +1,7 @@
 import { useState, type ChangeEvent, type FormEvent } from 'react'
 import { Modal } from './Modal'
 import { CATEGORIES, fromDisplayDistance, toDisplayDistance, todayISO } from '../maintenance'
+import { fileToAttachment, isSupportedAttachment, MAX_ATTACHMENTS } from '../attachments'
 import type { Category, DistanceUnit, ItemDraft, MaintenanceItem, ServiceAttachment } from '../types'
 
 function parseCost(value: string): number | undefined {
@@ -11,62 +12,6 @@ function parseCost(value: string): number | undefined {
   const parsed = Number(normalized)
   if (!Number.isFinite(parsed) || parsed < 0) return undefined
   return Math.round(parsed * 100) / 100
-}
-
-function newAttachmentId(): string {
-  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
-  return `${Date.now()}-${Math.random().toString(16).slice(2)}`
-}
-
-function readFileAsDataUrl(file: File): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => resolve(String(reader.result))
-    reader.onerror = () => reject(new Error('No se pudo leer el archivo.'))
-    reader.readAsDataURL(file)
-  })
-}
-
-function compressImage(file: File, maxDim = 1280, quality = 0.72): Promise<string> {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader()
-    reader.onload = () => {
-      const img = new Image()
-      img.onload = () => {
-        let { width, height } = img
-        if (width > maxDim || height > maxDim) {
-          const scale = Math.min(maxDim / width, maxDim / height)
-          width = Math.round(width * scale)
-          height = Math.round(height * scale)
-        }
-        const canvas = document.createElement('canvas')
-        canvas.width = width
-        canvas.height = height
-        const ctx = canvas.getContext('2d')
-        if (!ctx) {
-          reject(new Error('No se pudo procesar la imagen.'))
-          return
-        }
-        ctx.drawImage(img, 0, 0, width, height)
-        resolve(canvas.toDataURL('image/jpeg', quality))
-      }
-      img.onerror = () => reject(new Error('No se pudo procesar la imagen.'))
-      img.src = String(reader.result)
-    }
-    reader.onerror = () => reject(new Error('No se pudo leer la imagen.'))
-    reader.readAsDataURL(file)
-  })
-}
-
-async function fileToAttachment(file: File): Promise<ServiceAttachment> {
-  const isImage = file.type.startsWith('image/')
-  const dataUrl = isImage ? await compressImage(file) : await readFileAsDataUrl(file)
-  return {
-    id: newAttachmentId(),
-    name: file.name || (isImage ? 'foto.jpg' : 'archivo.pdf'),
-    type: isImage ? 'image/jpeg' : file.type || 'application/octet-stream',
-    dataUrl,
-  }
 }
 
 type Props = {
@@ -100,9 +45,9 @@ export function ItemDialog({ item, defaultKm, unit, onClose, onSubmit }: Props) 
     const files = Array.from(event.target.files ?? [])
     event.target.value = ''
     if (files.length === 0) return
-    const remaining = 5 - attachments.length
+    const remaining = MAX_ATTACHMENTS - attachments.length
     if (remaining <= 0) {
-      setError('Puedes adjuntar hasta 5 archivos por servicio.')
+      setError(`Puedes adjuntar hasta ${MAX_ATTACHMENTS} archivos por servicio.`)
       return
     }
     const selected = files.slice(0, remaining)
@@ -111,14 +56,9 @@ export function ItemDialog({ item, defaultKm, unit, onClose, onSubmit }: Props) 
     try {
       const next: ServiceAttachment[] = []
       for (const file of selected) {
-        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf')
-        const isImage = file.type.startsWith('image/')
-        if (!isPdf && !isImage) {
-          setError('Solo se permiten imágenes o archivos PDF.')
-          continue
-        }
-        if (isPdf && file.size > 3 * 1024 * 1024) {
-          setError(`El PDF "${file.name}" supera 3 MB. Usa uno más liviano.`)
+        const check = isSupportedAttachment(file)
+        if (!check.ok) {
+          setError(check.reason ?? 'Archivo no válido.')
           continue
         }
         next.push(await fileToAttachment(file))
@@ -356,14 +296,14 @@ export function ItemDialog({ item, defaultKm, unit, onClose, onSubmit }: Props) 
 
                 <div className="field">
                   <span className="field__label">Fotos o recibos (opcional)</span>
-                  <p className="field__hint">Puedes agregar hasta 5 archivos: imágenes o PDF desde la galería o el almacenamiento.</p>
+                  <p className="field__hint">Puedes agregar hasta {MAX_ATTACHMENTS} archivos: imágenes o PDF desde la galería o el almacenamiento.</p>
                   <input
                     className="input"
                     type="file"
                     accept="image/*,application/pdf,.pdf"
                     multiple
                     onChange={handleFiles}
-                    disabled={attaching || attachments.length >= 5}
+                    disabled={attaching || attachments.length >= MAX_ATTACHMENTS}
                   />
                   {attaching && <p className="form-hint">Procesando archivos…</p>}
                   {attachments.length > 0 && (
