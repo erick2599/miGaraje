@@ -598,6 +598,16 @@ ul {
   font-size: 0.66rem;
 }
 
+.item__history-empty {
+  margin-top: 0.65rem;
+  display: grid;
+  gap: 0.5rem;
+}
+
+.item__history-empty .btn {
+  justify-self: start;
+}
+
 .item__history ul {
   display: grid;
   gap: 0.35rem;

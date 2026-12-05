@@ -455,11 +455,11 @@ export function ItemCard({ item, currentKm, unit, onRegister, onEdit, onDelete, 
 
       {item.note && <p className="item__note">💡 {item.note}</p>}
 
-      {item.history.length > 0 && (
-        <details className="item__history">
-          <summary>
-            Historial             <span className="item__history-count">{item.history.length}</span>
-          </summary>
+      <details className="item__history">
+        <summary>
+          Historial <span className="item__history-count">{item.history.length}</span>
+        </summary>
+        {item.history.length > 0 ? (
           <ul>
             {item.history.map(record => (
               <HistoryRecordRow
@@ -472,8 +472,15 @@ export function ItemCard({ item, currentKm, unit, onRegister, onEdit, onDelete, 
               />
             ))}
           </ul>
-        </details>
-      )}
+        ) : (
+          <div className="item__history-empty">
+            <p className="item__history-note">Aún no hay registros en el historial.</p>
+            <button type="button" className="btn btn--ghost btn--sm" onClick={() => onRegister(item)}>
+              Registrar servicio para agregar recibo
+            </button>
+          </div>
+        )}
+      </details>
     </article>
   )
 }
