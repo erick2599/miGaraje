@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent } from 'react'
+import { useRef, useState, type ChangeEvent } from 'react'
 import {
   categoryMeta,
   formatDate,
@@ -62,6 +62,9 @@ function HistoryRecordRow({
   const [attachments, setAttachments] = useState<ServiceAttachment[]>(record.attachments ?? [])
   const [attaching, setAttaching] = useState(false)
   const [error, setError] = useState('')
+  const [attachingQuick, setAttachingQuick] = useState(false)
+  const [attachError, setAttachError] = useState('')
+  const quickFileRef = useRef<HTMLInputElement>(null)
   const parts = typeof record.partsCost === 'number' ? record.partsCost : 0
   const labor = typeof record.laborCost === 'number' ? record.laborCost : 0
   const total =
@@ -71,6 +74,39 @@ function HistoryRecordRow({
         ? parts + labor
         : undefined
   const hasCost = typeof total === 'number' && total > 0
+
+  async function handleQuickFiles(event: ChangeEvent<HTMLInputElement>) {
+    const files = Array.from(event.target.files ?? [])
+    event.target.value = ''
+    if (files.length === 0 || !onEditHistory) return
+    const current = record.attachments ?? []
+    const remaining = MAX_ATTACHMENTS - current.length
+    if (remaining <= 0) {
+      setAttachError(`Ya tienes ${MAX_ATTACHMENTS} archivos en este registro.`)
+      return
+    }
+    const selected = files.slice(0, remaining)
+    setAttachingQuick(true)
+    setAttachError('')
+    try {
+      const next: ServiceAttachment[] = []
+      for (const file of selected) {
+        const check = isSupportedAttachment(file)
+        if (!check.ok) {
+          setAttachError(check.reason ?? 'Archivo no válido.')
+          continue
+        }
+        next.push(await fileToAttachment(file))
+      }
+      if (next.length > 0) {
+        onEditHistory(itemId, record.id, { attachments: [...current, ...next] })
+      }
+    } catch {
+      setAttachError('No se pudo agregar uno de los archivos.')
+    } finally {
+      setAttachingQuick(false)
+    }
+  }
 
   if (!editing) {
     return (
@@ -108,24 +144,43 @@ function HistoryRecordRow({
           </div>
         )}
         {(onEditHistory || onDeleteHistory) && (
-          <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap' }}>
+          <div style={{ display: 'flex', gap: '8px', marginTop: '4px', flexWrap: 'wrap', alignItems: 'center' }}>
             {onEditHistory && (
-              <button
-                type="button"
-                className="link"
-                onClick={() => {
-                  setDate(record.date || '')
-                  setKm(String(Math.round(record.km || 0)))
-                  setNote(record.note || '')
-                  setPCost(typeof record.partsCost === 'number' ? record.partsCost.toString() : '')
-                  setLCost(typeof record.laborCost === 'number' ? record.laborCost.toString() : '')
-                  setAttachments(record.attachments ?? [])
-                  setError('')
-                  setEditing(true)
-                }}
-              >
-                Editar
-              </button>
+              <>
+                <input
+                  ref={quickFileRef}
+                  type="file"
+                  accept="image/*,application/pdf,.pdf"
+                  multiple
+                  onChange={handleQuickFiles}
+                  style={{ display: 'none' }}
+                />
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => quickFileRef.current?.click()}
+                  disabled={attachingQuick}
+                >
+                  {attachingQuick ? 'Adjuntando…' : 'Adjuntar recibo'}
+                </button>
+                <button
+                  type="button"
+                  className="link"
+                  onClick={() => {
+                    setDate(record.date || '')
+                    setKm(String(Math.round(record.km || 0)))
+                    setNote(record.note || '')
+                    setPCost(typeof record.partsCost === 'number' ? record.partsCost.toString() : '')
+                    setLCost(typeof record.laborCost === 'number' ? record.laborCost.toString() : '')
+                    setAttachments(record.attachments ?? [])
+                    setError('')
+                    setAttachError('')
+                    setEditing(true)
+                  }}
+                >
+                  Editar
+                </button>
+              </>
             )}
             {onDeleteHistory && (
               <button
@@ -142,6 +197,7 @@ function HistoryRecordRow({
             )}
           </div>
         )}
+        {attachError && <p className="form-error" style={{ marginTop: '6px' }}>{attachError}</p>}
       </li>
     )
   }
