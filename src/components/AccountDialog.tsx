@@ -176,6 +176,15 @@ export function AccountDialog({
             Al cerrar sesión se borra la copia local de este dispositivo. Tus datos siguen en la
             nube y vuelven al entrar de nuevo.
           </p>
+          <p className="account__hint">
+            ¿Quieres eliminar tu cuenta y correo?{' '}
+            <a
+              className="link"
+              href={`mailto:erick2599@gmail.com?subject=${encodeURIComponent('Solicitud de eliminación de cuenta - Mi Garaje Personal')}&body=${encodeURIComponent(`Hola Erick,\n\nSolicito la eliminación de mi cuenta y los datos asociados en Mi Garaje Personal.\n\nCorreo de la cuenta: ${email}\n\nGracias.`)}`}
+            >
+              Solicitar eliminación de cuenta
+            </a>
+          </p>
         </div>
       ) : sentTo ? (
         <form className="form" onSubmit={handleVerify}>

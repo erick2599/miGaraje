@@ -374,12 +374,20 @@ export default function App() {
       <Guide vehicleType={vehicle.type} distanceUnit={vehicle.distanceUnit} />
 
       <footer className="footer">
-        <p>
-          Los datos se guardan en este dispositivo y se sincronizan si tenés cuenta. ·{' '}
-          <a className="link" href="/privacidad.html">
-            Privacidad
-          </a>
-        </p>
+        <div className="footer__brand">
+          <p>
+            Los datos se guardan en este dispositivo y se sincronizan si tenés cuenta. ·{' '}
+            <a className="link" href="/privacidad.html">
+              Privacidad
+            </a>
+          </p>
+          <p className="footer__credit">
+            Diseñado por{' '}
+            <a className="footer__credit-link" href="mailto:erick2599@gmail.com">
+              Erick Gaitan
+            </a>
+          </p>
+        </div>
         <div className="footer__actions">
           <button
             type="button"

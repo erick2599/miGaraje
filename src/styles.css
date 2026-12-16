@@ -767,13 +767,35 @@ ul {
 /* Pie */
 .footer {
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
   padding-top: 0.25rem;
   font-size: 0.8rem;
   color: var(--muted);
+}
+
+.footer__brand {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+}
+
+.footer__credit {
+  font-size: 0.76rem;
+  color: var(--muted);
+}
+
+.footer__credit-link {
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.footer__credit-link:hover {
+  color: var(--accent);
 }
 
 .footer__actions {
