@@ -5,6 +5,32 @@ export type BeforeInstallPromptEvent = Event & {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed'; platform: string }>
 }
 
+export const INSTALL_REQUEST_EVENT = 'garaje:mostrar-instalar'
+
+const DISMISS_KEY = 'garaje.install.descartado'
+const DISMISS_MS = 14 * 86_400_000
+
+export function requestInstallPrompt(): void {
+  window.dispatchEvent(new Event(INSTALL_REQUEST_EVENT))
+}
+
+export function installDismissed(): boolean {
+  try {
+    const value = Number(localStorage.getItem(DISMISS_KEY))
+    return Number.isFinite(value) && value > 0 && Date.now() - value < DISMISS_MS
+  } catch {
+    return false
+  }
+}
+
+export function snoozeInstall(): void {
+  try {
+    localStorage.setItem(DISMISS_KEY, String(Date.now()))
+  } catch {
+    // Sin almacenamiento: se oculta solo en esta sesión.
+  }
+}
+
 export function isAppInstalled(): boolean {
   if (typeof window === 'undefined') return false
   const displayMode = window.matchMedia('(display-mode: standalone)').matches
@@ -12,7 +38,7 @@ export function isAppInstalled(): boolean {
   return displayMode || navigatorFlag
 }
 
-export function isIOSDevice(): boolean {
+function isIOSDevice(): boolean {
   if (typeof navigator === 'undefined') return false
   const ua = navigator.userAgent
   const iPadOS = navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1
@@ -20,8 +46,8 @@ export function isIOSDevice(): boolean {
 }
 
 /**
- * Estado compartido de instalación PWA. Un solo listener para toda la app,
- * así el banner y el botón usan el mismo evento `beforeinstallprompt`.
+ * Estado compartido de instalación PWA: un solo listener para toda la app,
+ * así el aviso flotante y el enlace del pie usan el mismo evento.
  */
 let deferredPrompt: BeforeInstallPromptEvent | null = null
 let installed = false

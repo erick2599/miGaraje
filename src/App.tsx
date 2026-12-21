@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { AccountDialog, SYNC_LABEL } from './components/AccountDialog'
 import { Guide } from './components/Guide'
 import { InstallButton } from './components/InstallButton'
-import { InstallCard } from './components/InstallCard'
+import { InstallPrompt } from './components/InstallPrompt'
 import { ItemCard } from './components/ItemCard'
 import { ItemDialog } from './components/ItemDialog'
 import { ServiceDialog } from './components/ServiceDialog'
@@ -200,6 +200,7 @@ export default function App() {
       <>
         <div className="setup-account">{accountButton}</div>
         <SetupScreen onStart={start} />
+        <InstallPrompt />
         {accountDialog}
       </>
     )
@@ -344,7 +345,7 @@ export default function App() {
         </button>
       </div>
 
-      <InstallCard />
+      <InstallPrompt />
 
       {visible.length === 0 ? (
         <p className="empty">
@@ -390,7 +391,7 @@ export default function App() {
           </p>
         </div>
         <div className="footer__actions">
-          <InstallButton className="link footer__install" label="Instalar app" />
+          <InstallButton className="link footer__install" label="📲 Instalar app" />
           <button
             type="button"
             className="link"
