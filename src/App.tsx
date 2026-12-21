@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react'
 import { AccountDialog, SYNC_LABEL } from './components/AccountDialog'
 import { Guide } from './components/Guide'
+import { InstallButton } from './components/InstallButton'
 import { InstallCard } from './components/InstallCard'
 import { ItemCard } from './components/ItemCard'
 import { ItemDialog } from './components/ItemDialog'
@@ -389,6 +390,7 @@ export default function App() {
           </p>
         </div>
         <div className="footer__actions">
+          <InstallButton className="link footer__install" label="Instalar app" />
           <button
             type="button"
             className="link"

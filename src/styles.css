@@ -764,6 +764,60 @@ ul {
   gap: 0.45rem;
 }
 
+.install-dialog {
+  display: grid;
+  gap: 0.85rem;
+  margin-top: 1rem;
+}
+
+.install-dialog__intro {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.86rem;
+}
+
+.install-dialog__hint {
+  margin: 0;
+  padding: 0.7rem 0.85rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  color: var(--muted);
+  font-size: 0.82rem;
+}
+
+.install-steps {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0;
+  padding-left: 1.35rem;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+
+.install-steps li {
+  padding-left: 0.15rem;
+}
+
+.install-steps strong {
+  color: var(--text);
+}
+
+.install-key {
+  display: inline-block;
+  min-width: 1.4rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--surface-soft);
+  text-align: center;
+}
+
+.footer__install {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 /* Pie */
 .footer {
   display: flex;
