@@ -379,7 +379,7 @@ export default function App() {
         <div className="footer__brand">
           <p>
             Los datos se guardan en este dispositivo y se sincronizan si tenés cuenta. ·{' '}
-            <a className="link" href="/privacidad.html">
+            <a className="link" href="/privacidad">
               Privacidad
             </a>
           </p>

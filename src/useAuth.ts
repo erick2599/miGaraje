@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { AuthError, Session } from '@supabase/supabase-js'
-import { supabase } from './supabase'
+import { supabase } from './lib/supabase/client'
 
 export type AuthResult = { error?: string }
 

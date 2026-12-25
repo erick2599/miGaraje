@@ -8,3 +8,12 @@ dist
 .DS_Store
 .vscode/*
 !.vscode/extensions.json
+
+.next
+out
+next-env.d.ts
+
+# Generados por Serwist en cada build
+public/sw.js
+public/sw.js.map
+public/swe-worker-*.js

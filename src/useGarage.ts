@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { supabase } from './supabase'
+import { supabase } from './lib/supabase/client'
 import { fromDisplayDistance, milesToKm, todayISO } from './maintenance'
 import {
   clearCachedGarage,
